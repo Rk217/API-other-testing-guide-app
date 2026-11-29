@@ -1,0 +1,313 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(list, maxLen) {
+      return list is list && list.size() <= maxLen && (list.size() == 0 || list[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.testsExecuted is int && data.testsExecuted >= 0 && data.testsExecuted <= 1000000 &&
+             data.bugsReported is int && data.bugsReported >= 0 && data.bugsReported <= 100000 &&
+             data.scriptsCompleted is int && data.scriptsCompleted >= 0 && data.scriptsCompleted <= 100000 &&
+             data.darkThemeEnabled is bool &&
+             isValidStringList(data.completedLessonIds, 100) &&
+             isValidStringList(data.completedChallengeIds, 100) &&
+             isValidStringList(data.unlockedAchievements, 50) &&
+             isValidStringList(data.completedProjectIds, 20) &&
+             data.lastModuleRoute is string && data.lastModuleRoute.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTestCase(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.scenario is string && data.scenario.size() <= 500 &&
+             data.steps is string && data.steps.size() >= 1 && data.steps.size() <= 2000 &&
+             data.testData is string && data.testData.size() <= 1000 &&
+             data.expectedResult is string && data.expectedResult.size() >= 1 && data.expectedResult.size() <= 1000 &&
+             data.status in ['PENDING', 'PASS', 'FAIL', 'BLOCKED'] &&
+             data.comment is string && data.comment.size() <= 1000 &&
+             data.moduleTag is string && data.moduleTag.size() >= 1 && data.moduleTag.size() <= 60 &&
+             data.projectId is string && data.projectId.size() <= 80 &&
+             data.linkedBugId is string && data.linkedBugId.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBugReport(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+             data.stepsToReproduce is string && data.stepsToReproduce.size() >= 1 && data.stepsToReproduce.size() <= 2000 &&
+             data.expectedResult is string && data.expectedResult.size() >= 1 && data.expectedResult.size() <= 1000 &&
+             data.actualResult is string && data.actualResult.size() >= 1 && data.actualResult.size() <= 1000 &&
+             data.environment is string && data.environment.size() >= 1 && data.environment.size() <= 200 &&
+             data.severity in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] &&
+             data.priority in ['P0', 'P1', 'P2', 'P3'] &&
+             data.status in ['NEW', 'OPEN', 'IN_PROGRESS', 'FIXED', 'RETEST', 'CLOSED', 'REOPENED'] &&
+             data.linkedTestCaseId is string && data.linkedTestCaseId.size() <= 128 &&
+             data.attachmentNote is string && data.attachmentNote.size() <= 300 &&
+             data.qualityScore is int && data.qualityScore >= 0 && data.qualityScore <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidApiRequest(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.folderName is string && data.folderName.size() >= 1 && data.folderName.size() <= 80 &&
+             data.method in ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 500 &&
+             data.headersText is string && data.headersText.size() <= 2000 &&
+             data.queryParamsText is string && data.queryParamsText.size() <= 1000 &&
+             data.authType in ['NONE', 'BASIC', 'BEARER', 'API_KEY'] &&
+             data.authValue is string && data.authValue.size() <= 500 &&
+             data.bodyText is string && data.bodyText.size() <= 8000 &&
+             data.testScript is string && data.testScript.size() <= 4000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAutomationScript(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.framework in ['PLAYWRIGHT', 'SELENIUM', 'CYPRESS'] &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 10000 &&
+             data.lastStatus in ['READY', 'PASSED', 'FAILED'] &&
+             data.lastOutput is string && data.lastOutput.size() <= 4000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTestProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 80 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.planSummary is string && data.planSummary.size() <= 1500 &&
+             data.suiteCount is int && data.suiteCount >= 0 && data.suiteCount <= 1000 &&
+             data.totalCases is int && data.totalCases >= 0 && data.totalCases <= 10000 &&
+             data.passedCases is int && data.passedCases >= 0 && data.passedCases <= 10000 &&
+             data.failedCases is int && data.failedCases >= 0 && data.failedCases <= 10000 &&
+             data.blockedCases is int && data.blockedCases >= 0 && data.blockedCases <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidActivity(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.module is string && data.module.size() >= 1 && data.module.size() <= 60 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 5000 &&
+             data.outcome in ['PASS', 'FAIL', 'INFO'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'xp', 'streakDays', 'testsExecuted', 'bugsReported',
+                         'scriptsCompleted', 'darkThemeEnabled', 'completedLessonIds',
+                         'completedChallengeIds', 'unlockedAchievements', 'completedProjectIds',
+                         'lastModuleRoute', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'xp', 'streakDays', 'testsExecuted', 'bugsReported',
+                         'scriptsCompleted', 'darkThemeEnabled', 'completedLessonIds',
+                         'completedChallengeIds', 'unlockedAchievements', 'completedProjectIds',
+                         'lastModuleRoute', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'xp', 'streakDays', 'testsExecuted', 'bugsReported',
+                         'scriptsCompleted', 'darkThemeEnabled', 'completedLessonIds',
+                         'completedChallengeIds', 'unlockedAchievements', 'completedProjectIds',
+                         'lastModuleRoute', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /testCases/{testCaseId} {
+        allow get: if isValidId(userId) && isValidId(testCaseId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(testCaseId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'scenario', 'steps', 'testData', 'expectedResult',
+                           'status', 'comment', 'moduleTag', 'projectId', 'linkedBugId',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'scenario', 'steps', 'testData', 'expectedResult',
+                           'status', 'comment', 'moduleTag', 'projectId', 'linkedBugId',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTestCase(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(testCaseId) && isOwner(userId) &&
+                         isValidTestCase(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'scenario', 'steps', 'testData', 'expectedResult',
+                           'status', 'comment', 'moduleTag', 'projectId', 'linkedBugId', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(userId) && isValidId(testCaseId) && isOwner(userId);
+      }
+
+      match /bugReports/{bugId} {
+        allow get: if isValidId(userId) && isValidId(bugId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(bugId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'description', 'stepsToReproduce', 'expectedResult',
+                           'actualResult', 'environment', 'severity', 'priority', 'status',
+                           'linkedTestCaseId', 'attachmentNote', 'qualityScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'description', 'stepsToReproduce', 'expectedResult',
+                           'actualResult', 'environment', 'severity', 'priority', 'status',
+                           'linkedTestCaseId', 'attachmentNote', 'qualityScore', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBugReport(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(bugId) && isOwner(userId) &&
+                         isValidBugReport(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'description', 'stepsToReproduce', 'expectedResult',
+                           'actualResult', 'environment', 'severity', 'priority', 'status',
+                           'linkedTestCaseId', 'attachmentNote', 'qualityScore', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(userId) && isValidId(bugId) && isOwner(userId);
+      }
+
+      match /apiRequests/{requestId} {
+        allow get: if isValidId(userId) && isValidId(requestId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(requestId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'folderName', 'method', 'url', 'headersText',
+                           'queryParamsText', 'authType', 'authValue', 'bodyText', 'testScript',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'folderName', 'method', 'url', 'headersText',
+                           'queryParamsText', 'authType', 'authValue', 'bodyText', 'testScript',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidApiRequest(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(requestId) && isOwner(userId) &&
+                         isValidApiRequest(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'folderName', 'method', 'url', 'headersText',
+                           'queryParamsText', 'authType', 'authValue', 'bodyText', 'testScript', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(userId) && isValidId(requestId) && isOwner(userId);
+      }
+
+      match /automationScripts/{scriptId} {
+        allow get: if isValidId(userId) && isValidId(scriptId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(scriptId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'framework', 'code', 'lastStatus', 'lastOutput',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'framework', 'code', 'lastStatus', 'lastOutput',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAutomationScript(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(scriptId) && isOwner(userId) &&
+                         isValidAutomationScript(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'framework', 'code', 'lastStatus', 'lastOutput', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(userId) && isValidId(scriptId) && isOwner(userId);
+      }
+
+      match /testProjects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(projectId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'domain', 'description', 'planSummary', 'suiteCount',
+                           'totalCases', 'passedCases', 'failedCases', 'blockedCases',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'domain', 'description', 'planSummary', 'suiteCount',
+                           'totalCases', 'passedCases', 'failedCases', 'blockedCases',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTestProject(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(projectId) && isOwner(userId) &&
+                         isValidTestProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'domain', 'description', 'planSummary', 'suiteCount',
+                           'totalCases', 'passedCases', 'failedCases', 'blockedCases', 'updatedAt'
+                         ]);
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+      }
+
+      match /activities/{activityId} {
+        allow get: if isValidId(userId) && isValidId(activityId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(activityId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'module', 'xpEarned', 'outcome', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'module', 'xpEarned', 'outcome', 'createdAt'
+                         ]) &&
+                         isValidActivity(incoming(), userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(activityId) && isOwner(userId);
+      }
+    }
+  }
+}

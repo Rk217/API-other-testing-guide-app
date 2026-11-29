@@ -1,0 +1,6 @@
+{
+  "name": "QA Lab",
+  "description": "Interactive Software Testing Training Simulator for practicing manual testing, API testing, automation, SQL database validation, bug reporting, performance testing, test management, and CI/CD pipelines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

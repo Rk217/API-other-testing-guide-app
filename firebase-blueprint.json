@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "UserProgressProfile": {
+      "title": "UserProgressProfile",
+      "description": "Authenticated user's QA Lab XP, streak, theme preference, and completed learning progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "xp": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "testsExecuted": { "type": "integer" },
+        "bugsReported": { "type": "integer" },
+        "scriptsCompleted": { "type": "integer" },
+        "darkThemeEnabled": { "type": "boolean" },
+        "completedLessonIds": { "type": "array" },
+        "completedChallengeIds": { "type": "array" },
+        "unlockedAchievements": { "type": "array" },
+        "completedProjectIds": { "type": "array" },
+        "lastModuleRoute": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "xp",
+        "streakDays",
+        "testsExecuted",
+        "bugsReported",
+        "scriptsCompleted",
+        "darkThemeEnabled",
+        "completedLessonIds",
+        "completedChallengeIds",
+        "unlockedAchievements",
+        "completedProjectIds",
+        "lastModuleRoute",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestCaseRecord": {
+      "title": "TestCaseRecord",
+      "description": "User-authored manual test case and execution status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "scenario": { "type": "string" },
+        "steps": { "type": "string" },
+        "testData": { "type": "string" },
+        "expectedResult": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "PASS", "FAIL", "BLOCKED"] },
+        "comment": { "type": "string" },
+        "moduleTag": { "type": "string" },
+        "projectId": { "type": "string" },
+        "linkedBugId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "scenario",
+        "steps",
+        "testData",
+        "expectedResult",
+        "status",
+        "comment",
+        "moduleTag",
+        "projectId",
+        "linkedBugId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BugReportRecord": {
+      "title": "BugReportRecord",
+      "description": "User-authored Jira-style bug report with severity, priority, status, and evaluation score.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "stepsToReproduce": { "type": "string" },
+        "expectedResult": { "type": "string" },
+        "actualResult": { "type": "string" },
+        "environment": { "type": "string" },
+        "severity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+        "priority": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+        "status": { "type": "string", "enum": ["NEW", "OPEN", "IN_PROGRESS", "FIXED", "RETEST", "CLOSED", "REOPENED"] },
+        "linkedTestCaseId": { "type": "string" },
+        "attachmentNote": { "type": "string" },
+        "qualityScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "stepsToReproduce",
+        "expectedResult",
+        "actualResult",
+        "environment",
+        "severity",
+        "priority",
+        "status",
+        "linkedTestCaseId",
+        "attachmentNote",
+        "qualityScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedApiRequest": {
+      "title": "SavedApiRequest",
+      "description": "Saved Postman-style API request and assertion script.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "folderName": { "type": "string" },
+        "method": { "type": "string", "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+        "url": { "type": "string" },
+        "headersText": { "type": "string" },
+        "queryParamsText": { "type": "string" },
+        "authType": { "type": "string", "enum": ["NONE", "BASIC", "BEARER", "API_KEY"] },
+        "authValue": { "type": "string" },
+        "bodyText": { "type": "string" },
+        "testScript": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "folderName",
+        "method",
+        "url",
+        "headersText",
+        "queryParamsText",
+        "authType",
+        "authValue",
+        "bodyText",
+        "testScript",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedAutomationScript": {
+      "title": "SavedAutomationScript",
+      "description": "Saved automation script for Playwright, Selenium, or Cypress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "framework": { "type": "string", "enum": ["PLAYWRIGHT", "SELENIUM", "CYPRESS"] },
+        "code": { "type": "string" },
+        "lastStatus": { "type": "string", "enum": ["READY", "PASSED", "FAILED"] },
+        "lastOutput": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "framework",
+        "code",
+        "lastStatus",
+        "lastOutput",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestManagementProject": {
+      "title": "TestManagementProject",
+      "description": "Test management project with test plan and execution coverage metrics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string" },
+        "description": { "type": "string" },
+        "planSummary": { "type": "string" },
+        "suiteCount": { "type": "integer" },
+        "totalCases": { "type": "integer" },
+        "passedCases": { "type": "integer" },
+        "failedCases": { "type": "integer" },
+        "blockedCases": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "domain",
+        "description",
+        "planSummary",
+        "suiteCount",
+        "totalCases",
+        "passedCases",
+        "failedCases",
+        "blockedCases",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLogRecord": {
+      "title": "ActivityLogRecord",
+      "description": "Recent QA Lab activity and XP event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "module": { "type": "string" },
+        "xpEarned": { "type": "integer" },
+        "outcome": { "type": "string", "enum": ["PASS", "FAIL", "INFO"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "module", "xpEarned", "outcome", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgressProfile" },
+      "description": "User progress profile, XP, streak, theme preference, and completed items."
+    },
+    "/users/{userId}/testCases/{testCaseId}": {
+      "schema": { "$ref": "#/entities/TestCaseRecord" },
+      "description": "User-authored test cases and execution statuses."
+    },
+    "/users/{userId}/bugReports/{bugId}": {
+      "schema": { "$ref": "#/entities/BugReportRecord" },
+      "description": "User-authored bug reports."
+    },
+    "/users/{userId}/apiRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SavedApiRequest" },
+      "description": "Saved API requests and assertions."
+    },
+    "/users/{userId}/automationScripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/SavedAutomationScript" },
+      "description": "Saved automation scripts."
+    },
+    "/users/{userId}/testProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/TestManagementProject" },
+      "description": "Test management projects and execution counts."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLogRecord" },
+      "description": "User recent activity log entries."
+    }
+  }
+}
